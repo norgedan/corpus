@@ -61,7 +61,7 @@ jobs:
       # Cursa dintre repo-uri (pas53): un pas care atinge doua repo-uri pleaca in
       # doua push-uri, la un minut distanta.  CI-ul primului vede, intre timp,
       # fratele inca nesincronizat (asa au picat corpus #42 si #43, 19 oct).
-      # De aceea: pana la 3 incercari, la 2 minute; inainte de fiecare reluare,
+      # De aceea: pana la 6 incercari, la 3 minute (pas276, P42: hub-ul pleaca ultimul, uneori dupa 10 minute); inainte de fiecare reluare,
       # fratii se aduc din nou de pe GitHub.  Repo-ul propriu ramane fix pe
       # commit-ul push-ului: ce se verifica e exact ce se publica.
       - name: verifica-site.sh --ci (reluat daca un repo frate e in mijlocul push-ului)
@@ -69,11 +69,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           EU=${GITHUB_REPOSITORY#*/}
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5 6; do
             sh norgedan.github.io/scripts/verifica-site.sh --ci && exit 0
-            [ "$i" -lt 3 ] || exit 1
-            echo "::notice::verificarea a picat (incercarea $i din 3) - reiau peste 2 minute, cu repo-urile surori aduse din nou"
-            sleep 120
+            [ "$i" -lt 6 ] || exit 1
+            echo "::notice::verificarea a picat (incercarea $i din 6) - reiau peste 3 minute, cu repo-urile surori aduse din nou"
+            sleep 180
             for r in norgedan.github.io corpus corpus2 opera limba limba-ro-final; do
               [ "$r" = "$EU" ] && continue
               git -C "$r" fetch -q --depth 1 origin main && git -C "$r" reset -q --hard FETCH_HEAD
